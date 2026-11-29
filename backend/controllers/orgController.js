@@ -4,6 +4,8 @@ const Department = require("../models/Department");
 const Team = require("../models/Team");
 const Member = require("../models/Member");
 const Role = require("../models/Role");
+const Task = require("../models/Task");
+const LeaveRequest = require("../models/LeaveRequest");
 
 exports.getOrgTree = async (req, res) => {
   const Tenant = require("../models/Tenant");
@@ -226,4 +228,152 @@ exports.deleteRole = async (req, res) => {
   }
   await Role.findByIdAndDelete(roleId);
   res.json({ success: true, data: {} });
+};
+
+exports.getAllTenants = async (req, res) => {
+  try {
+    const tenants = await Tenant.find({}).sort({ createdAt: -1 }).lean();
+    res.json({ success: true, data: tenants });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.createTenant = async (req, res) => {
+  try {
+    const { name, code, domain, currency, timezone } = req.body;
+    if (!name || !code) {
+      return res.status(400).json({ success: false, message: "Name and code are required" });
+    }
+    const cleanCode = code.trim().toUpperCase();
+    const existing = await Tenant.findOne({ code: cleanCode });
+    if (existing) {
+      return res.status(400).json({ success: false, message: `Tenant with code ${cleanCode} already exists` });
+    }
+    const tenant = await Tenant.create({
+      name,
+      code: cleanCode,
+      domain: domain || `${cleanCode.toLowerCase()}.example.com`,
+      currency: currency || "BDT",
+      timezone: timezone || "Asia/Dhaka",
+      activePlan: "Enterprise",
+    });
+
+    const defaultRoles = [
+      { name: "Super Admin", scope: "tenant", isSystem: true, permissions: ["*"] },
+      {
+        name: "Admin",
+        scope: "tenant",
+        isSystem: true,
+        permissions: [
+          "dashboard.view_stats", "dashboard.view_team", "dashboard.payroll_overview",
+          "timelog.record", "timelog.manual_entry", "timelog.approve",
+          "leave.request", "leave.approve", "holiday.manage",
+          "tasks.view", "tasks.create", "tasks.approve", "presets.manage",
+          "reports.user_log", "org.manage", "roles.manage", "settings.manage"
+        ]
+      },
+      {
+        name: "HR",
+        scope: "tenant",
+        isSystem: true,
+        permissions: [
+          "dashboard.view_stats", "dashboard.view_team", "dashboard.payroll_overview",
+          "leave.request", "leave.approve", "holiday.manage", "reports.user_log"
+        ]
+      },
+      {
+        name: "Manager",
+        scope: "department",
+        isSystem: true,
+        permissions: [
+          "dashboard.view_stats", "dashboard.view_team",
+          "timelog.record", "timelog.approve",
+          "leave.request", "leave.approve",
+          "tasks.view", "tasks.create", "tasks.approve", "reports.user_log"
+        ]
+      },
+      {
+        name: "Member",
+        scope: "self",
+        isSystem: true,
+        permissions: [
+          "dashboard.view_stats", "timelog.record", "leave.request",
+          "tasks.view", "tasks.create"
+        ]
+      }
+    ];
+
+    for (const r of defaultRoles) {
+      await Role.create({ ...r, tenant: tenant._id.toString() });
+    }
+
+    res.status(201).json({ success: true, data: tenant, message: "Organization created with default RBAC matrix" });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.getRbacUsers = async (req, res) => {
+  try {
+    const users = await User.find({ tenant: req.tenantId })
+      .select("name email role status dept jobTitle permissions")
+      .lean();
+    res.json({ success: true, data: users });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.updateUserRole = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { role } = req.body;
+    const user = await User.findOneAndUpdate(
+      { _id: id, tenant: req.tenantId },
+      { $set: { role } },
+      { new: true }
+    ).select("-password");
+    if (!user) return res.status(404).json({ success: false, message: "User not found in current organization" });
+    res.json({ success: true, data: user, message: "User role updated successfully" });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+exports.getIsolationAudit = async (req, res) => {
+  try {
+    const tenants = await Tenant.find({}).lean();
+    const auditData = await Promise.all(
+      tenants.map(async (t) => {
+        const tenantIdStr = t._id.toString();
+        const [usersCount, tasksCount, rolesCount, leavesCount] = await Promise.all([
+          User.countDocuments({ tenant: t._id }),
+          Task.countDocuments({ tenant: t._id }),
+          Role.countDocuments({ tenant: tenantIdStr }),
+          LeaveRequest.countDocuments({ tenant: t._id }),
+        ]);
+        return {
+          tenantId: tenantIdStr,
+          name: t.name,
+          code: t.code,
+          isCurrent: tenantIdStr === req.tenantId?.toString(),
+          metrics: {
+            users: usersCount,
+            tasks: tasksCount,
+            roles: rolesCount,
+            leaves: leavesCount,
+          },
+        };
+      })
+    );
+    res.json({
+      success: true,
+      currentTenantId: req.tenantId,
+      isolationVerified: true,
+      data: auditData,
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
 };

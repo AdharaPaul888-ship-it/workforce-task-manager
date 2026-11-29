@@ -14,6 +14,7 @@ import Payroll from "./pages/Payroll";
 import MonthlyPlanning from "./pages/MonthlyPlanning";
 import Recruitment from "./pages/Recruitment";
 import Performance from "./pages/Performance";
+import RBACMultiTenancy from "./pages/RBACMultiTenancy";
 
 const module1Items = [
   { to: "/dashboard", label: "Dashboard Management", dot: "bg-emerald-500" },
@@ -88,7 +89,23 @@ const Sidebar = () => {
       </div>
 
       <div className="pt-2 border-t">
+        <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-3 mb-2">
+          Administration
+        </p>
         <ul className="space-y-1">
+          <li key="/rbac">
+            <NavLink
+              to="/rbac"
+              className={({ isActive }) =>
+                `flex items-center px-3 py-2 rounded hover:bg-gray-100 ${
+                  isActive ? "bg-gray-100 font-medium" : ""
+                }`
+              }
+            >
+              <span className="w-3 h-3 rounded-full bg-red-500 mr-3"></span>
+              <span className="text-sm font-medium">RBAC & Multi-Tenancy</span>
+            </NavLink>
+          </li>
           <li key="/payroll">
             <NavLink
               to="/payroll"
@@ -183,6 +200,7 @@ const MainLayout = () => {
           <Route path="/leave" element={<Leave />} />
           <Route path="/performance" element={<Performance />} />
           <Route path="/payroll" element={<Payroll />} />
+          <Route path="/rbac" element={<RBACMultiTenancy />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </main>

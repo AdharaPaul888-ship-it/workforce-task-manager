@@ -13,6 +13,11 @@ const {
   createRole,
   updateRole,
   deleteRole,
+  getAllTenants,
+  createTenant,
+  getRbacUsers,
+  updateUserRole,
+  getIsolationAudit,
 } = require("../controllers/orgController");
 
 router.get("/org/tree", getOrgTree);
@@ -28,5 +33,11 @@ router.put("/rbac/matrix", updateMatrix);
 router.post("/rbac/roles", createRole);
 router.put("/rbac/roles/:id", updateRole);
 router.delete("/rbac/roles/:id", deleteRole);
+
+router.get("/tenants", getAllTenants);
+router.post("/tenants", createTenant);
+router.get("/rbac/users", getRbacUsers);
+router.put("/rbac/users/:id/role", updateUserRole);
+router.get("/rbac/isolation-audit", getIsolationAudit);
 
 module.exports = router;
