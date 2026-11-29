@@ -55,16 +55,8 @@ exports.deleteHoliday = async (req, res) => {
 exports.getLeaveRequests = async (req, res) => {
   const { scope, status, year } = req.query;
   let filter = { tenant: req.tenantId };
-  if (scope === "mine") {
-    filter.user = req.user._id;
-  } else if (scope === "pending") {
-    filter.status = { $in: ["Pending Manager", "Pending HR"] };
-    // If user is a Manager (not Admin or HR), restrict to only their reporting team members
-    if (req.user.role === "Manager") {
-      const reportingUsers = await User.find({ tenant: req.tenantId, manager: req.user._id }).distinct("_id");
-      filter.user = { $in: reportingUsers };
-    }
-  }
+  if (scope === "mine") filter.user = req.user._id;
+  else if (scope === "pending") filter.status = { $in: ["Pending Manager", "Pending HR"] };
   if (status) filter.status = status;
   if (year) {
     const startOfYear = new Date(`${year}-01-01`);

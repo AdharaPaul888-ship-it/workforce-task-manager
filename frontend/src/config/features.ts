@@ -7,11 +7,11 @@ export const features = {
   orgRbac: true,
   taskPresets: true,
   configuration: true,
+  payrollUI: true,
   comingSoon: [
     "monthlyPlan",
     "hrAttendance",
     "approvalsHub",
-    "payrollUI",
     "analyticsReports",
   ],
 };

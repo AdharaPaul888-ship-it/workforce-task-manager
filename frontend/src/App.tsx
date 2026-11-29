@@ -10,54 +10,103 @@ import Tasks from "./pages/Tasks";
 import Attendance from "./pages/Attendance";
 import Timer from "./pages/Timer";
 import Leave from "./pages/Leave";
+import Payroll from "./pages/Payroll";
+import MonthlyPlanning from "./pages/MonthlyPlanning";
+import Recruitment from "./pages/Recruitment";
+import Performance from "./pages/Performance";
 
-const navItems = [
-  { to: "/dashboard", label: "Dashboard", dot: "bg-emerald-500" },
+const module1Items = [
+  { to: "/dashboard", label: "Dashboard Management", dot: "bg-emerald-500" },
   { to: "/tasks", label: "Task Management", dot: "bg-purple-500", tasks: true },
   { to: "/attendance", label: "Attendance Management", dot: "bg-amber-500" },
   { to: "/timer", label: "Time Tracking", dot: "bg-blue-500", timer: true },
+];
+
+const module2Items = [
+  { to: "/monthly-planning", label: "Monthly Planning", dot: "bg-indigo-500" },
+  { to: "/recruitment", label: "Recruitment & Onboarding", dot: "bg-pink-500" },
   { to: "/leave", label: "Leave & Holidays", dot: "bg-teal-500", leaves: true },
+  { to: "/performance", label: "Performance Management", dot: "bg-orange-500" },
 ];
 
 const Sidebar = () => {
   const { badges, can } = useAuth();
+
+  const renderItem = (item: any) => (
+    <li key={item.to}>
+      <NavLink
+        to={item.to}
+        className={({ isActive }) =>
+          `flex items-center px-3 py-2 rounded hover:bg-gray-100 ${
+            isActive ? "bg-gray-100 font-medium" : ""
+          }`
+        }
+      >
+        <span className={`w-3 h-3 rounded-full ${item.dot} mr-3`}></span>
+        <span className="text-sm">{item.label}</span>
+        {item.timer && badges.timer?.running && (
+          <span className="ml-auto text-xs bg-green-200 rounded px-2">
+            {Math.floor(badges.timer.accumulatedSeconds / 60)}m
+          </span>
+        )}
+        {item.tasks && badges.myOpenTasks > 0 && (
+          <span className="ml-auto text-xs bg-red-500 text-white rounded px-2">
+            {badges.myOpenTasks}
+          </span>
+        )}
+        {item.leaves && badges.leavesPending > 0 && (
+          <span className="ml-auto text-xs bg-amber-500 text-white rounded px-2">
+            {badges.leavesPending}
+          </span>
+        )}
+      </NavLink>
+    </li>
+  );
+
   return (
     <nav className="fixed top-0 left-0 h-full w-64 border-r bg-white p-4 overflow-y-auto">
-      <h2 className="text-sm font-bold mb-6 uppercase tracking-wide">Workforce OS</h2>
-      <ul className="space-y-1">
-        {navItems.map((item) => (
-          <li key={item.to}>
+      <h2 className="text-base font-bold mb-4 uppercase tracking-wide text-gray-800">
+        Workforce OS
+      </h2>
+
+      <div className="mb-5">
+        <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-3 mb-2">
+          Module 1: Operations
+        </p>
+        <ul className="space-y-1">
+          {module1Items.map(renderItem)}
+        </ul>
+      </div>
+
+      <div className="mb-5">
+        <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wider px-3 mb-2">
+          Module 2: Employee Mgmt
+        </p>
+        <ul className="space-y-1">
+          {module2Items.map(renderItem)}
+        </ul>
+      </div>
+
+      <div className="pt-2 border-t">
+        <ul className="space-y-1">
+          <li key="/payroll">
             <NavLink
-              to={item.to}
+              to="/payroll"
               className={({ isActive }) =>
                 `flex items-center px-3 py-2 rounded hover:bg-gray-100 ${
                   isActive ? "bg-gray-100 font-medium" : ""
                 }`
               }
             >
-              <span className={`w-3 h-3 rounded-full ${item.dot} mr-3`}></span>
-              <span>{item.label}</span>
-              {item.timer && badges.timer.running && (
-                <span className="ml-auto text-xs bg-green-200 rounded px-2">
-                  {Math.floor(badges.timer.accumulatedSeconds / 60)}m
-                </span>
-              )}
-              {item.tasks && badges.myOpenTasks > 0 && (
-                <span className="ml-auto text-xs bg-red-500 text-white rounded px-2">
-                  {badges.myOpenTasks}
-                </span>
-              )}
-              {item.leaves && badges.leavesPending > 0 && (
-                <span className="ml-auto text-xs bg-amber-500 text-white rounded px-2">
-                  {badges.leavesPending}
-                </span>
-              )}
+              <span className="w-3 h-3 rounded-full bg-cyan-500 mr-3"></span>
+              <span className="text-sm">Payroll Management</span>
             </NavLink>
           </li>
-        ))}
-      </ul>
+        </ul>
+      </div>
+
       {!can("settings.manage") && (
-        <p className="mt-6 text-xs text-gray-400 px-3">
+        <p className="mt-4 text-xs text-gray-400 px-3">
           Some modules are hidden until you sign in with the right role.
         </p>
       )}
@@ -129,7 +178,11 @@ const MainLayout = () => {
           <Route path="/tasks" element={<Tasks />} />
           <Route path="/attendance" element={<Attendance />} />
           <Route path="/timer" element={<Timer />} />
+          <Route path="/monthly-planning" element={<MonthlyPlanning />} />
+          <Route path="/recruitment" element={<Recruitment />} />
           <Route path="/leave" element={<Leave />} />
+          <Route path="/performance" element={<Performance />} />
+          <Route path="/payroll" element={<Payroll />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </main>
