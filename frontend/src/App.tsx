@@ -15,6 +15,7 @@ import MonthlyPlanning from "./pages/MonthlyPlanning";
 import Recruitment from "./pages/Recruitment";
 import Performance from "./pages/Performance";
 import RBACMultiTenancy from "./pages/RBACMultiTenancy";
+import Notifications from "./pages/Notifications";
 
 const module1Items = [
   { to: "/dashboard", label: "Dashboard Management", dot: "bg-emerald-500" },
@@ -106,6 +107,19 @@ const Sidebar = () => {
               <span className="text-sm font-medium">RBAC & Multi-Tenancy</span>
             </NavLink>
           </li>
+          <li key="/notifications">
+            <NavLink
+              to="/notifications"
+              className={({ isActive }) =>
+                `flex items-center px-3 py-2 rounded hover:bg-gray-100 ${
+                  isActive ? "bg-gray-100 font-medium" : ""
+                }`
+              }
+            >
+              <span className="w-3 h-3 rounded-full bg-violet-500 mr-3"></span>
+              <span className="text-sm font-medium">Notifications & Alerts</span>
+            </NavLink>
+          </li>
           <li key="/payroll">
             <NavLink
               to="/payroll"
@@ -145,9 +159,9 @@ const Topbar = () => {
       <div className="flex items-center gap-4">
         <span className="text-lg font-medium">Workforce & Task Manager OS</span>
         <button
-          onClick={refreshBadges}
-          className="relative text-gray-500 hover:text-gray-700"
-          title="Refresh notifications"
+          onClick={() => navigate("/notifications")}
+          className="relative text-gray-500 hover:text-gray-700 p-1 rounded-full hover:bg-gray-100 transition"
+          title="Notifications & Announcements"
         >
           <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
@@ -201,6 +215,7 @@ const MainLayout = () => {
           <Route path="/performance" element={<Performance />} />
           <Route path="/payroll" element={<Payroll />} />
           <Route path="/rbac" element={<RBACMultiTenancy />} />
+          <Route path="/notifications" element={<Notifications />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </main>
