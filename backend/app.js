@@ -13,7 +13,7 @@ const taskPresetRoutes = require("./routes/task-presets");
 const holidayRoutes = require("./routes/holidays");
 const taskRoutes = require("./routes/tasks");
 const timeRoutes = require("./routes/time");
-const userLogRoutes = require("./routes/user-log");
+const reportsRoutes = require("./routes/reports");
 const dashboardRoutes = require("./routes/dashboard");
 const notificationRoutes = require("./routes/notifications");
 const attendanceRoutes = require("./routes/attendance");
@@ -348,7 +348,7 @@ app.use("/api/task-presets", taskPresetRoutes); // /task-presets
 app.use("/api", holidayRoutes); // /holidays, /leaves
 app.use("/api/tasks", taskRoutes); // /tasks
 app.use("/api/time", timeRoutes); // /time/timer, /time/entries, ...
-app.use("/api/reports", userLogRoutes); // /reports/user-log
+app.use("/api/reports", reportsRoutes); // /reports (overview, attendance, tasks, time, payroll, leave, performance)
 app.use("/api/dashboard", dashboardRoutes); // /dashboard/stats
 app.use("/api/notifications", notificationRoutes); // /notifications
 app.use("/api/attendance", attendanceRoutes); // /attendance

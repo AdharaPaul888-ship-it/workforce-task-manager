@@ -16,6 +16,7 @@ import Recruitment from "./pages/Recruitment";
 import Performance from "./pages/Performance";
 import RBACMultiTenancy from "./pages/RBACMultiTenancy";
 import Notifications from "./pages/Notifications";
+import Reports from "./pages/Reports";
 
 const module1Items = [
   { to: "/dashboard", label: "Dashboard Management", dot: "bg-emerald-500" },
@@ -120,6 +121,19 @@ const Sidebar = () => {
               <span className="text-sm font-medium">Notifications & Alerts</span>
             </NavLink>
           </li>
+          <li key="/reports">
+            <NavLink
+              to="/reports"
+              className={({ isActive }) =>
+                `flex items-center px-3 py-2 rounded hover:bg-gray-100 ${
+                  isActive ? "bg-gray-100 font-medium" : ""
+                }`
+              }
+            >
+              <span className="w-3 h-3 rounded-full bg-emerald-600 mr-3"></span>
+              <span className="text-sm font-medium">Reports & Analytics</span>
+            </NavLink>
+          </li>
           <li key="/payroll">
             <NavLink
               to="/payroll"
@@ -216,6 +230,7 @@ const MainLayout = () => {
           <Route path="/payroll" element={<Payroll />} />
           <Route path="/rbac" element={<RBACMultiTenancy />} />
           <Route path="/notifications" element={<Notifications />} />
+          <Route path="/reports" element={<Reports />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </main>
