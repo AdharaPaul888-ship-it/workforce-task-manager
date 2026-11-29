@@ -1,5 +1,4 @@
 const mongoose = require("mongoose");
-const toJSON = require("./plugins/toJSON");
 
 const payrollSchema = new mongoose.Schema(
   {
@@ -9,27 +8,46 @@ const payrollSchema = new mongoose.Schema(
     empCode: { type: String, required: true },
     dept: { type: String },
     role: { type: String },
-    month: { type: String, required: true },
+    month: { type: String, required: true }, // Format: "YYYY-MM"
     baseSalary: { type: Number, required: true },
+    allowances: {
+      houseRent: { type: Number, default: 0 },
+      medical: { type: Number, default: 0 },
+      conveyance: { type: Number, default: 0 },
+    },
     presentDays: { type: Number, default: 0 },
     absentDays: { type: Number, default: 0 },
     leaveDays: { type: Number, default: 0 },
     bonus: { type: Number, default: 0 },
     deductions: { type: Number, default: 0 },
+    tax: { type: Number, default: 0 },
+    providentFund: { type: Number, default: 0 },
     overtimeHours: { type: Number, default: 0 },
+    overtimeAmount: { type: Number, default: 0 },
     netSalary: { type: Number, required: true },
-    paymentMethod: { type: String },
+    paymentMethod: {
+      type: String,
+      enum: ["Bank Transfer", "bKash / MFS", "Cash", "Cheque", "Direct Deposit", "Check"],
+      default: "Bank Transfer",
+    },
     disbursedAt: { type: Date },
+    disbursedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
+    disbursedByName: { type: String },
+    transactionRef: { type: String },
+    remarks: { type: String },
     status: {
       type: String,
-      enum: ["Draft", "Calculated", "Disbursed"],
+      enum: ["Draft", "Calculated", "Approved", "Disbursed"],
       default: "Draft",
+      index: true,
     },
   },
   { timestamps: true }
 );
 
 payrollSchema.index({ tenant: 1, user: 1, month: 1 }, { unique: true });
+payrollSchema.index({ tenant: 1, month: 1 });
+payrollSchema.index({ tenant: 1, status: 1 });
 
 payrollSchema.set("toJSON", {
   virtuals: true,
